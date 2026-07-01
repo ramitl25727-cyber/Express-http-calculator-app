@@ -1,16 +1,29 @@
 const express = require("express");
 const app = express();
 
+let requestCount = 0;
+
+//this should be above middleware so that when request count is called 
+// request count doesn't increase
+app.get("/requestCount", function(req,res){
+    res.send({
+        requestCount
+    })
+})
+app.use(middleware);
 app.use(express.json());
 
+function middleware(req,res,next){
+    requestCount++;
+    next();
+}
 
 app.get("/", function (req, res) {
     res.sendFile(__dirname + "/index.html");
 });
 
 app.post("/sum", function (req, res) {
-    console.log(req.headers);
-    console.log(req.body);
+
     const a = parseInt(req.body.a);
     const b = parseInt(req.body.b);
     const sum = a + b;
@@ -18,6 +31,19 @@ app.post("/sum", function (req, res) {
         ans: sum,
     });
 });
+
+app.get("/multiply" , function(req,res){
+    const a = parseInt(req.body.a);
+    const b = parseInt(req.body.b);
+    const mul = a*b;
+    res.json({
+        ans : mul
+    })
+})
+
+app.get("/status" , function(req,res) {
+    res.send("up");
+})
 
 app.listen(3002);
 
